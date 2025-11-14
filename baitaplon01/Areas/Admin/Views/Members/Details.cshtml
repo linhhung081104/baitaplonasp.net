@@ -1,0 +1,105 @@
+@model baitaplon01.Models.Member
+@{
+    ViewData["Title"] = "Chi tiết thành viên";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>👥 Chi tiết thành viên</h2>
+    <div>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Sửa</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Xóa</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Mã thành viên:</dt>
+            <dd class="col-sm-9">@Model.MemberCode</dd>
+
+            <dt class="col-sm-3">Họ tên:</dt>
+            <dd class="col-sm-9">@Model.FullName</dd>
+
+            <dt class="col-sm-3">Email:</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3">Số điện thoại:</dt>
+            <dd class="col-sm-9">@Model.PhoneNumber</dd>
+
+            <dt class="col-sm-3">Địa chỉ:</dt>
+            <dd class="col-sm-9">@(Model.Address ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Ngày sinh:</dt>
+            <dd class="col-sm-9">@(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Giới tính:</dt>
+            <dd class="col-sm-9">@(Model.Gender ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Ngày đăng ký:</dt>
+            <dd class="col-sm-9">@Model.RegistrationDate.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-3">Trạng thái:</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">Hoạt động</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Không hoạt động</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Ghi chú:</dt>
+            <dd class="col-sm-9">@(Model.Notes ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Số phiếu mượn:</dt>
+            <dd class="col-sm-9"><span class="badge bg-info">@Model.Loans.Count</span></dd>
+        </dl>
+
+        @if (Model.Loans.Any())
+        {
+            <h4 class="mt-4">Lịch sử mượn sách:</h4>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Sách</th>
+                            <th>Ngày mượn</th>
+                            <th>Hạn trả</th>
+                            <th>Ngày trả</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var loan in Model.Loans.OrderByDescending(l => l.LoanDate))
+                        {
+                            <tr>
+                                <td>@loan.Book.Title</td>
+                                <td>@loan.LoanDate.ToString("dd/MM/yyyy")</td>
+                                <td>@loan.DueDate.ToString("dd/MM/yyyy")</td>
+                                <td>@(loan.ReturnDate?.ToString("dd/MM/yyyy") ?? "Chưa trả")</td>
+                                <td>
+                                    @if (loan.Status == "Borrowed" && loan.DueDate < DateTime.Now)
+                                    {
+                                        <span class="badge bg-danger">Quá hạn</span>
+                                    }
+                                    else if (loan.Status == "Borrowed")
+                                    {
+                                        <span class="badge bg-warning">Đang mượn</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Đã trả</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+

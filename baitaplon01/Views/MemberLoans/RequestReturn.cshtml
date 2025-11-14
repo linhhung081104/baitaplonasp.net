@@ -1,0 +1,111 @@
+@model baitaplon01.Models.Loan
+@{
+    ViewData["Title"] = "Yêu cầu trả sách";
+    var returnDate = DateTime.Now;
+    var isOverdue = ViewBag.IsOverdue as bool? ?? false;
+    var fineAmount = ViewBag.FineAmount as decimal? ?? 0;
+    var daysOverdue = ViewBag.DaysOverdue as int? ?? 0;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">📚 Yêu cầu trả sách</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h5>Thông tin sách</h5>
+                    <dl class="row">
+                        <dt class="col-sm-4">Tên sách:</dt>
+                        <dd class="col-sm-8">@Model.Book.Title</dd>
+                        <dt class="col-sm-4">Tác giả:</dt>
+                        <dd class="col-sm-8">@Model.Book.Author?.Name</dd>
+                        <dt class="col-sm-4">Ngày mượn:</dt>
+                        <dd class="col-sm-8">@Model.LoanDate.ToString("dd/MM/yyyy")</dd>
+                        <dt class="col-sm-4">Hạn trả:</dt>
+                        <dd class="col-sm-8">
+                            @Model.DueDate.ToString("dd/MM/yyyy")
+                            @if (isOverdue)
+                            {
+                                <span class="badge bg-danger ms-2">Quá hạn @daysOverdue ngày</span>
+                            }
+                        </dd>
+                        <dt class="col-sm-4">Ngày trả dự kiến:</dt>
+                        <dd class="col-sm-8">@returnDate.ToString("dd/MM/yyyy")</dd>
+                    </dl>
+                </div>
+
+                @{
+                    var hasPaidFine = ViewBag.HasPaidFine as bool? ?? false;
+                }
+
+                @if (isOverdue)
+                {
+                    <div class="alert alert-danger">
+                        <h5>⚠️ Sách quá hạn</h5>
+                        <p class="mb-2">
+                            <strong>Số ngày quá hạn:</strong> <span class="badge bg-danger">@daysOverdue ngày</span>
+                        </p>
+                        <p class="mb-2">
+                            <strong>Tiền phạt:</strong> <span class="text-danger fw-bold fs-5">@fineAmount.ToString("N0") VNĐ</span>
+                        </p>
+                        @if (hasPaidFine)
+                        {
+                            <p class="mb-0">
+                                <span class="badge bg-success">✓ Đã thanh toán phạt</span>
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="mb-0">
+                                <small class="text-danger">Bạn cần thanh toán tiền phạt trước khi trả sách.</small>
+                            </p>
+                        }
+                    </div>
+
+                    @if (!hasPaidFine)
+                    {
+                        <div class="alert alert-info">
+                            <strong>💡 Lưu ý:</strong>
+                            <ul class="mb-0">
+                                <li>Vui lòng thanh toán tiền phạt trước khi yêu cầu trả sách</li>
+                                <li>Sau khi thanh toán, bạn có thể yêu cầu trả sách</li>
+                                <li>Bạn cần đến thư viện để hoàn tất thủ tục trả sách</li>
+                            </ul>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-success">
+                        <strong>✓ Sách chưa quá hạn</strong> - Không có tiền phạt.
+                    </div>
+                }
+
+                <form asp-action="RequestReturnConfirmed" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-grid gap-2">
+                        @if (isOverdue && fineAmount > 0 && !hasPaidFine)
+                        {
+                            <a asp-controller="Payment" asp-action="CreateFine" asp-route-loanId="@Model.Id" class="btn btn-danger btn-lg">
+                                💳 Thanh toán phạt trước (@fineAmount.ToString("N0") VNĐ)
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg" disabled>
+                                📚 Yêu cầu trả sách (Cần thanh toán phạt trước)
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn-success btn-lg">
+                                📚 Xác nhận yêu cầu trả sách
+                            </button>
+                        }
+                        <a asp-action="MyLoans" class="btn btn-secondary">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

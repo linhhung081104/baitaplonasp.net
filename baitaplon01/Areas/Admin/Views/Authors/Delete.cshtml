@@ -1,0 +1,39 @@
+@model baitaplon01.Models.Author
+@{
+    ViewData["Title"] = "Xóa tác giả";
+}
+
+<h2>🗑️ Xóa tác giả</h2>
+<h3 class="text-danger">Bạn có chắc chắn muốn xóa tác giả này?</h3>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-sm-3">Tên tác giả:</dt>
+            <dd class="col-sm-9">@Model.Name</dd>
+
+            <dt class="col-sm-3">Quốc gia:</dt>
+            <dd class="col-sm-9">@(Model.Nationality ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Số sách:</dt>
+            <dd class="col-sm-9"><span class="badge bg-info">@Model.Books.Count</span></dd>
+        </dl>
+
+        @if (Model.Books.Any())
+        {
+            <div class="alert alert-warning">
+                <strong>Cảnh báo:</strong> Tác giả này đang có @Model.Books.Count cuốn sách. Không thể xóa tác giả có sách liên quan.
+            </div>
+        }
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <button type="submit" class="btn btn-danger" @(Model.Books.Any() ? "disabled" : "")>Xóa</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+

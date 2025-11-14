@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Báo cáo";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📊 Báo cáo</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">💰 Báo cáo doanh thu</h5>
+            </div>
+            <div class="card-body">
+                <h6>Doanh thu từ phí mượn và tiền phạt</h6>
+                <p class="text-muted">Xem báo cáo doanh thu theo ngày, tuần, tháng, năm với biểu đồ và thống kê chi tiết</p>
+                <a asp-action="Revenue" class="btn btn-primary w-100">Xem báo cáo doanh thu</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">📚 Xuất Excel</h5>
+            </div>
+            <div class="card-body">
+                <h6>Danh sách sách</h6>
+                <p class="text-muted">Xuất danh sách tất cả sách ra file Excel</p>
+                <a asp-action="ExportBooksToExcel" class="btn btn-info w-100">Xuất Excel - Sách</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">📋 Xuất Excel</h5>
+            </div>
+            <div class="card-body">
+                <h6>Phiếu mượn</h6>
+                <p class="text-muted">Xuất danh sách tất cả phiếu mượn ra file Excel</p>
+                <a asp-action="ExportLoansToExcel" class="btn btn-success w-100">Xuất Excel - Phiếu mượn</a>
+            </div>
+        </div>
+    </div>
+</div>
+

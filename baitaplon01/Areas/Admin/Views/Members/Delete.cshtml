@@ -1,0 +1,50 @@
+@model baitaplon01.Models.Member
+@{
+    ViewData["Title"] = "Xóa thành viên";
+}
+
+<h2>🗑️ Xóa thành viên</h2>
+<h3 class="text-danger">Bạn có chắc chắn muốn xóa thành viên này?</h3>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-sm-4">Mã thành viên:</dt>
+            <dd class="col-sm-8">@Model.MemberCode</dd>
+
+            <dt class="col-sm-4">Họ tên:</dt>
+            <dd class="col-sm-8">@Model.FullName</dd>
+
+            <dt class="col-sm-4">Email:</dt>
+            <dd class="col-sm-8">@Model.Email</dd>
+
+            <dt class="col-sm-4">Số phiếu mượn:</dt>
+            <dd class="col-sm-8"><span class="badge bg-info">@Model.Loans.Count</span></dd>
+
+            @if (Model.Loans.Any(l => l.Status == "Borrowed"))
+            {
+                <dt class="col-sm-4">Đang mượn:</dt>
+                <dd class="col-sm-8">
+                    <span class="badge bg-warning">@Model.Loans.Count(l => l.Status == "Borrowed") cuốn</span>
+                </dd>
+            }
+        </dl>
+
+        @if (Model.Loans.Any(l => l.Status == "Borrowed"))
+        {
+            <div class="alert alert-warning">
+                <strong>Cảnh báo:</strong> Thành viên này đang có sách đang mượn. Không thể xóa thành viên có sách đang mượn.
+            </div>
+        }
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <button type="submit" class="btn btn-danger" @(Model.Loans.Any(l => l.Status == "Borrowed") ? "disabled" : "")>Xóa</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+

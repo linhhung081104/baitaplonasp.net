@@ -1,0 +1,115 @@
+@model baitaplon01.Models.Loan
+@{
+    ViewData["Title"] = "Chi tiết phiếu mượn";
+    var isOverdue = Model.Status == "Borrowed" && Model.DueDate < DateTime.Now;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📋 Chi tiết phiếu mượn</h2>
+    <div>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        @if (Model.Status == "Borrowed")
+        {
+            <a asp-action="Return" asp-route-id="@Model.Id" class="btn btn-success">Trả sách</a>
+            @if (Model.RenewalCount < 3)
+            {
+                <a asp-action="Renew" asp-route-id="@Model.Id" class="btn btn-primary">Gia hạn</a>
+            }
+        }
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Xóa</a>
+    </div>
+</div>
+
+@if (isOverdue)
+{
+    <div class="alert alert-danger">
+        <strong>⚠️ Cảnh báo:</strong> Phiếu mượn này đã quá hạn! Tiền phạt: @Model.FineAmount.ToString("N0") VNĐ
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-4">Thành viên:</dt>
+            <dd class="col-sm-8">@Model.Member.FullName (@Model.Member.MemberCode)</dd>
+
+            <dt class="col-sm-4">Sách:</dt>
+            <dd class="col-sm-8">@Model.Book.Title</dd>
+
+            <dt class="col-sm-4">Ngày mượn:</dt>
+            <dd class="col-sm-8">@Model.LoanDate.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">Hạn trả:</dt>
+            <dd class="col-sm-8">
+                @Model.DueDate.ToString("dd/MM/yyyy")
+                @if (isOverdue)
+                {
+                    <span class="badge bg-danger ms-2">Quá hạn</span>
+                }
+            </dd>
+
+            <dt class="col-sm-4">Ngày trả:</dt>
+            <dd class="col-sm-8">@(Model.ReturnDate?.ToString("dd/MM/yyyy") ?? "Chưa trả")</dd>
+
+            <dt class="col-sm-4">Trạng thái:</dt>
+            <dd class="col-sm-8">
+                @if (Model.Status == "Pending")
+                {
+                    <span class="badge bg-secondary">Chờ thanh toán</span>
+                    <a asp-controller="Payment" asp-action="CreateLoanFee" asp-route-loanId="@Model.Id" class="btn btn-sm btn-primary ms-2">
+                        💳 Thanh toán phí mượn
+                    </a>
+                }
+                else if (isOverdue)
+                {
+                    <span class="badge bg-danger">Quá hạn</span>
+                }
+                else if (Model.Status == "Borrowed")
+                {
+                    <span class="badge bg-warning">Đang mượn</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">Đã trả</span>
+                }
+            </dd>
+
+            <dt class="col-sm-4">Số lần gia hạn:</dt>
+            <dd class="col-sm-8">@Model.RenewalCount / 3</dd>
+
+            <dt class="col-sm-4">Tiền phạt:</dt>
+            <dd class="col-sm-8">
+                @if (Model.FineAmount > 0)
+                {
+                    <span class="text-danger fw-bold">@Model.FineAmount.ToString("N0") VNĐ</span>
+                    @if (Model.Status == "Borrowed")
+                    {
+                        <a asp-controller="Payment" asp-action="CreateFine" asp-route-loanId="@Model.Id" class="btn btn-sm btn-danger ms-2">
+                            💳 Thanh toán phạt
+                        </a>
+                    }
+                }
+                else
+                {
+                    <span>0 VNĐ</span>
+                }
+            </dd>
+
+            <dt class="col-sm-4">Người xử lý:</dt>
+            <dd class="col-sm-8">@(Model.ProcessedBy ?? "N/A")</dd>
+
+            <dt class="col-sm-4">Ghi chú:</dt>
+            <dd class="col-sm-8">@(Model.Notes ?? "N/A")</dd>
+
+            <dt class="col-sm-4">Ngày tạo:</dt>
+            <dd class="col-sm-8">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            @if (Model.UpdatedAt.HasValue)
+            {
+                <dt class="col-sm-4">Ngày cập nhật:</dt>
+                <dd class="col-sm-8">@Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+            }
+        </dl>
+    </div>
+</div>
+

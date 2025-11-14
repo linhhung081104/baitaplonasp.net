@@ -1,0 +1,67 @@
+@model baitaplon01.Models.Loan
+@{
+    ViewData["Title"] = "Trả sách";
+    var returnDate = DateTime.Now;
+    var isOverdue = returnDate > Model.DueDate;
+    var fineAmount = isOverdue ? Model.FineAmount : 0;
+}
+
+<h2>📚 Trả sách</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-4">Thành viên:</dt>
+            <dd class="col-sm-8">@Model.Member.FullName (@Model.Member.MemberCode)</dd>
+
+            <dt class="col-sm-4">Sách:</dt>
+            <dd class="col-sm-8">@Model.Book.Title</dd>
+
+            <dt class="col-sm-4">Ngày mượn:</dt>
+            <dd class="col-sm-8">@Model.LoanDate.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">Hạn trả:</dt>
+            <dd class="col-sm-8">@Model.DueDate.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">Ngày trả:</dt>
+            <dd class="col-sm-8">@returnDate.ToString("dd/MM/yyyy")</dd>
+
+            @if (isOverdue)
+            {
+                <dt class="col-sm-4">Số ngày quá hạn:</dt>
+                <dd class="col-sm-8">
+                    <span class="badge bg-danger">@((returnDate - Model.DueDate).Days) ngày</span>
+                </dd>
+                <dt class="col-sm-4">Tiền phạt:</dt>
+                <dd class="col-sm-8">
+                    <span class="text-danger fw-bold">@fineAmount.ToString("N0") VNĐ</span>
+                </dd>
+            }
+        </dl>
+
+        @if (isOverdue)
+        {
+            <div class="alert alert-warning">
+                <strong>⚠️ Cảnh báo:</strong> Sách được trả sau hạn. Tiền phạt sẽ được tính tự động.
+            </div>
+            <div class="alert alert-info">
+                <strong>💡 Lưu ý:</strong> Bạn cần thanh toán tiền phạt trước khi trả sách.
+                <div class="mt-2">
+                    <a asp-controller="Payment" asp-action="CreateFine" asp-route-loanId="@Model.Id" class="btn btn-danger btn-sm">
+                        💳 Thanh toán phạt ngay (@fineAmount.ToString("N0") VNĐ)
+                    </a>
+                </div>
+            </div>
+        }
+
+        <form asp-action="Return" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <button type="submit" class="btn btn-success">Xác nhận trả sách</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+

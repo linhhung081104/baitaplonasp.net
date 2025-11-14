@@ -1,0 +1,93 @@
+@model IEnumerable<baitaplon01.Models.Book>
+@{
+    ViewData["Title"] = "Quản lý sách";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📚 Quản lý sách</h2>
+    <div>
+        <a asp-action="AutoUpdateImages" class="btn btn-info me-2">🖼️ Tự động cập nhật ảnh</a>
+        <a asp-action="Create" class="btn btn-primary">Thêm sách mới</a>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm theo tên, ISBN..." value="@ViewData["CurrentFilter"]" />
+        </div>
+        <div class="col-md-3">
+            <select name="categoryId" class="form-select" asp-items="ViewBag.Categories">
+                <option value="">Tất cả thể loại</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="authorId" class="form-select" asp-items="ViewBag.Authors">
+                <option value="">Tất cả tác giả</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Tìm kiếm</button>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Ảnh</th>
+                <th>Tiêu đề</th>
+                <th>Tác giả</th>
+                <th>Thể loại</th>
+                <th>ISBN</th>
+                <th>Có sẵn</th>
+                <th>Tổng số</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl" alt="@item.Title" style="width: 50px; height: 70px; object-fit: cover; border-radius: 4px;" onerror="this.style.display='none';" />
+                        }
+                        else
+                        {
+                            <div style="width: 50px; height: 70px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;">📚</div>
+                        }
+                    </td>
+                    <td>@item.Title</td>
+                    <td>@item.Author?.Name</td>
+                    <td>@item.Category?.Name</td>
+                    <td>@item.ISBN</td>
+                    <td>
+                        @if (item.AvailableCopies > 0)
+                        {
+                            <span class="badge bg-success">@item.AvailableCopies</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">0</span>
+                        }
+                    </td>
+                    <td>@item.TotalCopies</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Chi tiết</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Sửa</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Không tìm thấy sách nào.</div>
+}
+

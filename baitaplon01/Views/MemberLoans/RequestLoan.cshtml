@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "Yêu cầu mượn sách";
+    var book = ViewBag.Book as baitaplon01.Models.Book;
+    var member = ViewBag.Member as baitaplon01.Models.Member;
+    var activeLoansCount = ViewBag.ActiveLoansCount as int? ?? 0;
+    var loanDays = ViewBag.LoanDays as int? ?? 14;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">📖 Yêu cầu mượn sách</h4>
+            </div>
+            <div class="card-body">
+                @if (book != null)
+                {
+                    <div class="mb-4">
+                        <h5>Thông tin sách</h5>
+                        <dl class="row">
+                            <dt class="col-sm-3">Tiêu đề:</dt>
+                            <dd class="col-sm-9">@book.Title</dd>
+                            <dt class="col-sm-3">Tác giả:</dt>
+                            <dd class="col-sm-9">@book.Author?.Name</dd>
+                            <dt class="col-sm-3">Thể loại:</dt>
+                            <dd class="col-sm-9">@book.Category?.Name</dd>
+                            <dt class="col-sm-3">Có sẵn:</dt>
+                            <dd class="col-sm-9">
+                                @if (book.AvailableCopies > 0)
+                                {
+                                    <span class="badge bg-success">@book.AvailableCopies cuốn</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Hết sách</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+
+                    @if (member != null)
+                    {
+                        <div class="mb-4">
+                            <h5>Thông tin thành viên</h5>
+                            <p><strong>Họ tên:</strong> @member.FullName</p>
+                            <p><strong>Mã thành viên:</strong> @member.MemberCode</p>
+                            <p><strong>Số sách đang mượn:</strong> @activeLoansCount</p>
+                        </div>
+                    }
+
+                    @if (book.AvailableCopies > 0)
+                    {
+                        var loanFee = ViewContext.HttpContext.RequestServices.GetService<IConfiguration>()?.GetValue<decimal>("LoanSettings:LoanFee", 0) ?? 0;
+                        
+                        <form asp-action="RequestLoan" method="post">
+                            <input type="hidden" name="bookId" value="@book.Id" />
+                            
+                            <div class="mb-3">
+                                <label for="loanDays" class="form-label">Số ngày mượn (mặc định: 14 ngày)</label>
+                                <input type="number" class="form-control" id="loanDays" name="loanDays" 
+                                       value="@loanDays" min="1" max="30" required />
+                                <small class="form-text text-muted">Bạn có thể mượn từ 1 đến 30 ngày</small>
+                            </div>
+
+                            @if (loanFee > 0)
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label">Phương thức thanh toán phí mượn (@loanFee.ToString("N0") VNĐ)</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="paymentOnline" 
+                                               value="Online" checked required>
+                                            <label class="form-check-label" for="paymentOnline">
+                                                💳 Thanh toán trực tuyến qua PayOS (Ngay bây giờ)
+                                            </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="paymentOnDelivery" 
+                                               value="OnDelivery" required>
+                                        <label class="form-check-label" for="paymentOnDelivery">
+                                            💵 Thanh toán khi nhận sách (Tại thư viện)
+                                        </label>
+                                    </div>
+                                    <small class="form-text text-muted">
+                                        Nếu chọn thanh toán khi nhận sách, bạn cần đến thư viện để thanh toán và nhận sách.
+                                    </small>
+                                </div>
+                            }
+
+                            <div class="alert alert-info">
+                                <strong>Lưu ý:</strong>
+                                <ul class="mb-0">
+                                    <li>Hạn trả dự kiến: <strong id="dueDate"></strong></li>
+                                    <li>Nếu trả quá hạn, bạn sẽ bị phạt 5,000 VNĐ/ngày</li>
+                                    <li>Bạn có thể gia hạn tối đa 3 lần (mỗi lần 14 ngày)</li>
+                                    @if (loanFee > 0)
+                                    {
+                                        <li>Phí mượn sách: <strong>@loanFee.ToString("N0") VNĐ</strong></li>
+                                    }
+                                </ul>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg">Xác nhận mượn sách</button>
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-secondary">Hủy</a>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <strong>Sách này hiện không có sẵn để mượn.</strong>
+                        </div>
+                        <a asp-controller="Books" asp-action="Index" class="btn btn-primary">Tìm sách khác</a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('loanDays').addEventListener('input', function() {
+            const days = parseInt(this.value) || 14;
+            const today = new Date();
+            const dueDate = new Date(today);
+            dueDate.setDate(today.getDate() + days);
+            
+            const formattedDate = dueDate.toLocaleDateString('vi-VN', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            
+            document.getElementById('dueDate').textContent = formattedDate;
+        });
+        
+        // Initialize on page load
+        document.getElementById('loanDays').dispatchEvent(new Event('input'));
+    </script>
+}
+

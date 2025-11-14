@@ -1,0 +1,91 @@
+@model IEnumerable<baitaplon01.Models.Loan>
+@{
+    ViewData["Title"] = "Danh sách phiếu mượn";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📋 Danh sách phiếu mượn</h2>
+    <a asp-action="Create" class="btn btn-primary">Tạo phiếu mượn mới</a>
+</div>
+
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="Borrowed">Đang mượn</option>
+                <option value="Returned">Đã trả</option>
+                <option value="Overdue">Quá hạn</option>
+            </select>
+        </div>
+        <div class="col-md-7">
+            <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm theo thành viên, sách..." value="@ViewData["CurrentFilter"]" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Tìm kiếm</button>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Thành viên</th>
+                <th>Sách</th>
+                <th>Ngày mượn</th>
+                <th>Hạn trả</th>
+                <th>Ngày trả</th>
+                <th>Tiền phạt</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var isOverdue = item.Status == "Borrowed" && item.DueDate < DateTime.Now;
+                <tr class="@(isOverdue ? "table-danger" : "")">
+                    <td>@item.Member.FullName</td>
+                    <td>@item.Book.Title</td>
+                    <td>@item.LoanDate.ToString("dd/MM/yyyy")</td>
+                    <td>@item.DueDate.ToString("dd/MM/yyyy")</td>
+                    <td>@(item.ReturnDate?.ToString("dd/MM/yyyy") ?? "Chưa trả")</td>
+                    <td>@item.FineAmount.ToString("N0") VNĐ</td>
+                    <td>
+                        @if (isOverdue)
+                        {
+                            <span class="badge bg-danger">Quá hạn</span>
+                        }
+                        else if (item.Status == "Borrowed")
+                        {
+                            <span class="badge bg-warning">Đang mượn</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Đã trả</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Chi tiết</a>
+                        @if (item.Status == "Borrowed")
+                        {
+                            <a asp-action="Return" asp-route-id="@item.Id" class="btn btn-sm btn-success">Trả sách</a>
+                            @if (item.RenewalCount < 3)
+                            {
+                                <a asp-action="Renew" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Gia hạn</a>
+                            }
+                        }
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Không tìm thấy phiếu mượn nào.</div>
+}
+

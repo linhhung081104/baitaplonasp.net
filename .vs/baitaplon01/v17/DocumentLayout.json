@@ -1,0 +1,101 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\admin\\source\\repos\\baitaplon01\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|c:\\users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|solutionrelative:baitaplon01\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|c:\\users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\areas\\admin\\controllers\\loanscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|solutionrelative:baitaplon01\\areas\\admin\\controllers\\loanscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|c:\\users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|solutionrelative:baitaplon01\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|c:\\users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\views\\memberloans\\myloans.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|solutionrelative:baitaplon01\\views\\memberloans\\myloans.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|c:\\users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\data\\dbinitializer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9B37F449-88B7-4D74-B429-323FFDEB82BB}|baitaplon01\\baitaplon01.csproj|solutionrelative:baitaplon01\\data\\dbinitializer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "baitaplon01\\Views\\Home\\Index.cshtml",
+              "ToolTip": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "baitaplon01\\Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAADwAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-11T12:03:31.699Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "LoansController.cs",
+              "DocumentMoniker": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Areas\\Admin\\Controllers\\LoansController.cs",
+              "RelativeDocumentMoniker": "baitaplon01\\Areas\\Admin\\Controllers\\LoansController.cs",
+              "ToolTip": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Areas\\Admin\\Controllers\\LoansController.cs",
+              "RelativeToolTip": "baitaplon01\\Areas\\Admin\\Controllers\\LoansController.cs",
+              "ViewState": "AgIAADsAAAAAAAAAAAAwwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-11T11:33:31.638Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "MyLoans.cshtml",
+              "DocumentMoniker": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Views\\MemberLoans\\MyLoans.cshtml",
+              "RelativeDocumentMoniker": "baitaplon01\\Views\\MemberLoans\\MyLoans.cshtml",
+              "ToolTip": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Views\\MemberLoans\\MyLoans.cshtml",
+              "RelativeToolTip": "baitaplon01\\Views\\MemberLoans\\MyLoans.cshtml",
+              "ViewState": "AgIAAGIAAAAAAAAAAAAuwG0AAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-11T08:36:42.28Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Program.cs",
+              "RelativeDocumentMoniker": "baitaplon01\\Program.cs",
+              "ToolTip": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Program.cs",
+              "RelativeToolTip": "baitaplon01\\Program.cs",
+              "ViewState": "AgIAAMEAAAAAAAAAAAAcwMgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-11T08:25:19.587Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "DbInitializer.cs",
+              "DocumentMoniker": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Data\\DbInitializer.cs",
+              "RelativeDocumentMoniker": "baitaplon01\\Data\\DbInitializer.cs",
+              "ToolTip": "C:\\Users\\admin\\source\\repos\\baitaplon01\\baitaplon01\\Data\\DbInitializer.cs",
+              "RelativeToolTip": "baitaplon01\\Data\\DbInitializer.cs",
+              "ViewState": "AgIAAI0BAAAAAAAAAAAAAI4BAAAyAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-07T07:58:38.998Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+@model baitaplon01.Models.Category
+@{
+    ViewData["Title"] = "Chi tiết thể loại";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📂 Chi tiết thể loại</h2>
+    <div>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Sửa</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Xóa</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Tên thể loại:</dt>
+            <dd class="col-sm-9">@Model.Name</dd>
+
+            <dt class="col-sm-3">Mô tả:</dt>
+            <dd class="col-sm-9">@(Model.Description ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Số sách:</dt>
+            <dd class="col-sm-9"><span class="badge bg-info">@Model.Books.Count</span></dd>
+
+            <dt class="col-sm-3">Ngày tạo:</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            @if (Model.UpdatedAt.HasValue)
+            {
+                <dt class="col-sm-3">Ngày cập nhật:</dt>
+                <dd class="col-sm-9">@Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+            }
+        </dl>
+
+        @if (Model.Books.Any())
+        {
+            <h4 class="mt-4">Danh sách sách:</h4>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Tác giả</th>
+                            <th>Năm xuất bản</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var book in Model.Books)
+                        {
+                            <tr>
+                                <td>@book.Title</td>
+                                <td>@book.Author?.Name</td>
+                                <td>@(book.PublicationYear?.ToString() ?? "N/A")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+

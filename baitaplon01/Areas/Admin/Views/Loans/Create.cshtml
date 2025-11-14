@@ -1,0 +1,268 @@
+@model baitaplon01.Models.Loan
+@{
+    ViewData["Title"] = "Tạo phiếu mượn mới";
+}
+
+<h2>📋 Tạo phiếu mượn mới</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" asp-area="Admin" method="post" id="createLoanForm">
+            <div asp-validation-summary="All" class="text-danger alert alert-danger"></div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MemberId" class="form-label">Thành viên</label>
+                    <div class="d-flex gap-2">
+                        <select asp-for="MemberId" class="form-select flex-grow-1" asp-items="ViewBag.MemberId" id="memberSelect" required autocomplete="off">
+                            <option value="">-- Chọn thành viên --</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#quickCreateMemberModal">
+                            ➕ Tạo mới
+                        </button>
+                    </div>
+                    <span asp-validation-for="MemberId" class="text-danger"></span>
+                    <small class="form-text text-muted">Nếu khách chưa có tài khoản, nhấn "Tạo mới" để tạo nhanh</small>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BookId" class="form-label">Sách</label>
+                    <select asp-for="BookId" class="form-select" asp-items="ViewBag.BookId" id="bookSelect" required autocomplete="off">
+                        <option value="">-- Chọn sách --</option>
+                    </select>
+                    <span asp-validation-for="BookId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LoanDate" class="form-label"></label>
+                    <input asp-for="LoanDate" class="form-control" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="LoanDate" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DueDate" class="form-label"></label>
+                    <input asp-for="DueDate" class="form-control" type="date" value="@DateTime.Now.AddDays(14).ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="DueDate" class="text-danger"></span>
+                    <small class="form-text text-muted">Mặc định: 14 ngày</small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            @{
+                var loanFee = ViewContext.HttpContext.RequestServices.GetService<IConfiguration>()?.GetValue<decimal>("LoanSettings:LoanFee", 0) ?? 0;
+            }
+            @if (loanFee > 0)
+            {
+                <div class="mb-3">
+                    <label class="form-label">Phương thức thanh toán phí mượn (@loanFee.ToString("N0") VNĐ)</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="paymentOnDelivery" 
+                               value="OnDelivery" checked required>
+                        <label class="form-check-label" for="paymentOnDelivery">
+                            💵 Thanh toán tại cửa hàng (Khách đã thanh toán)
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="paymentOnline" 
+                               value="Online" required>
+                        <label class="form-check-label" for="paymentOnline">
+                            💳 Thanh toán trực tuyến qua PayOS (Chuyển đến trang thanh toán)
+                        </label>
+                    </div>
+                    <small class="form-text text-muted">
+                        Chọn "Tại cửa hàng" nếu khách đã thanh toán tiền mặt. Chọn "Trực tuyến" để tạo link PayOS.
+                    </small>
+                </div>
+            }
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary" id="submitBtn">Tạo phiếu mượn</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Tạo tài khoản nhanh -->
+<div class="modal fade" id="quickCreateMemberModal" tabindex="-1" aria-labelledby="quickCreateMemberModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="quickCreateMemberModalLabel">➕ Tạo tài khoản thành viên nhanh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="quickCreateMemberForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="quickFullName" class="form-label">Họ tên <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="quickFullName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="quickEmail" class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="quickEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="quickPhoneNumber" class="form-label">Số điện thoại</label>
+                        <input type="tel" class="form-control" id="quickPhoneNumber">
+                    </div>
+                    <div class="mb-3">
+                        <label for="quickAddress" class="form-label">Địa chỉ</label>
+                        <textarea class="form-control" id="quickAddress" rows="2"></textarea>
+                    </div>
+                    <div class="alert alert-info">
+                        <small>Mật khẩu mặc định sẽ được gửi qua email. Thành viên có thể đổi mật khẩu sau khi đăng nhập.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Xử lý form tạo tài khoản nhanh
+        document.getElementById('quickCreateMemberForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                FullName: document.getElementById('quickFullName').value,
+                Email: document.getElementById('quickEmail').value,
+                PhoneNumber: document.getElementById('quickPhoneNumber').value,
+                Address: document.getElementById('quickAddress').value
+            };
+            
+            try {
+                const response = await fetch('@Url.Action("QuickCreateMember", "Members", new { area = "Admin" })', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Cập nhật dropdown với member mới
+                    const select = document.getElementById('memberSelect');
+                    const option = new Option(result.memberName, result.memberId, true, true);
+                    select.add(option);
+                    
+                    // Đóng modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('quickCreateMemberModal'));
+                    modal.hide();
+                    
+                    // Reset form
+                    document.getElementById('quickCreateMemberForm').reset();
+                    
+                    // Hiển thị thông báo
+                    alert('Tạo tài khoản thành công! Thành viên đã được chọn.');
+                } else {
+                    alert('Lỗi: ' + (result.message || 'Không thể tạo tài khoản'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Đã xảy ra lỗi khi tạo tài khoản');
+            }
+        });
+
+        // Client-side validation và đảm bảo form submit
+        $(document).ready(function() {
+            var form = $('#createLoanForm');
+            
+            // Tắt jQuery validation cho form này để tự xử lý
+            form.removeData('validator');
+            form.removeData('unobtrusiveValidation');
+            
+            // Override submit handler
+            form.off('submit').on('submit', function(e) {
+                const memberSelect = document.getElementById('memberSelect');
+                const bookSelect = document.getElementById('bookSelect');
+                const memberId = memberSelect?.value;
+                const bookId = bookSelect?.value;
+                
+                console.log('=== FORM SUBMIT DEBUG ===');
+                console.log('MemberId:', memberId, 'Type:', typeof memberId);
+                console.log('BookId:', bookId, 'Type:', typeof bookId);
+                
+                // Kiểm tra validation
+                if (!memberId || memberId === '' || memberId === '0') {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    console.error('Validation failed: MemberId is empty');
+                    alert('Vui lòng chọn thành viên từ danh sách.');
+                    memberSelect?.focus();
+                    memberSelect?.classList.add('is-invalid');
+                    return false;
+                }
+                
+                if (!bookId || bookId === '' || bookId === '0') {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    console.error('Validation failed: BookId is empty');
+                    alert('Vui lòng chọn sách từ danh sách.');
+                    bookSelect?.focus();
+                    bookSelect?.classList.add('is-invalid');
+                    return false;
+                }
+                
+                // Kiểm tra giá trị là số hợp lệ
+                const memberIdNum = parseInt(memberId);
+                const bookIdNum = parseInt(bookId);
+                
+                if (isNaN(memberIdNum) || memberIdNum <= 0) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    console.error('Validation failed: MemberId is not valid');
+                    alert('Vui lòng chọn thành viên hợp lệ.');
+                    return false;
+                }
+                
+                if (isNaN(bookIdNum) || bookIdNum <= 0) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    console.error('Validation failed: BookId is not valid');
+                    alert('Vui lòng chọn sách hợp lệ.');
+                    return false;
+                }
+                
+                // Đảm bảo giá trị được set đúng
+                if (memberSelect) {
+                    memberSelect.value = memberIdNum.toString();
+                }
+                if (bookSelect) {
+                    bookSelect.value = bookIdNum.toString();
+                }
+                
+                console.log('Validation passed. Submitting form with MemberId:', memberIdNum, 'BookId:', bookIdNum);
+                
+                // Cho phép form submit - KHÔNG preventDefault
+                return true;
+            });
+        });
+        
+        // Xóa class invalid khi người dùng chọn giá trị
+        document.getElementById('memberSelect')?.addEventListener('change', function() {
+            this.classList.remove('is-invalid');
+            console.log('Member selected:', this.value);
+        });
+        
+        document.getElementById('bookSelect')?.addEventListener('change', function() {
+            this.classList.remove('is-invalid');
+            console.log('Book selected:', this.value);
+        });
+    </script>
+}
+

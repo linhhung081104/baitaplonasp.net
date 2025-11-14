@@ -1,0 +1,129 @@
+@model IEnumerable<baitaplon01.Models.Book>
+@{
+    ViewData["Title"] = "Tự động cập nhật ảnh sách";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🖼️ Tự động cập nhật ảnh sách</h2>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["WarningMessage"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @TempData["WarningMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0">📊 Thống kê</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <h3 class="text-primary">@ViewBag.TotalBooks</h3>
+                    <p class="text-muted">Sách chưa có ảnh</p>
+                </div>
+            </div>
+            @if (ViewBag.SuccessCount != null)
+            {
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <h3 class="text-success">@ViewBag.SuccessCount</h3>
+                        <p class="text-muted">Đã cập nhật thành công</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <h3 class="text-danger">@ViewBag.FailCount</h3>
+                        <p class="text-muted">Không tìm thấy ảnh</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.Results != null && ViewBag.Results.Count > 0)
+{
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">📋 Kết quả chi tiết</h5>
+        </div>
+        <div class="card-body">
+            <div style="max-height: 400px; overflow-y: auto;">
+                @foreach (var result in ViewBag.Results)
+                {
+                    <div class="mb-1">@result</div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">📚 Danh sách sách chưa có ảnh</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="alert alert-info">
+                <strong>Lưu ý:</strong> Hệ thống sẽ tự động tìm ảnh bìa sách từ Google Books API dựa trên ISBN hoặc tên sách. 
+                Quá trình này có thể mất vài phút tùy vào số lượng sách.
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Tác giả</th>
+                            <th>ISBN</th>
+                            <th>Thể loại</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var book in Model)
+                        {
+                            <tr>
+                                <td>@book.Title</td>
+                                <td>@book.Author?.Name</td>
+                                <td>@(book.ISBN ?? "N/A")</td>
+                                <td>@book.Category?.Name</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <form asp-action="AutoUpdateImagesConfirmed" method="post" class="mt-4">
+                @Html.AntiForgeryToken()
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg" onclick="return confirm('Bạn có chắc muốn tự động cập nhật ảnh cho @Model.Count() sách? Quá trình này có thể mất vài phút.');">
+                        🚀 Bắt đầu tự động cập nhật ảnh
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-success">
+                <h5>🎉 Tuyệt vời!</h5>
+                <p>Tất cả sách đã có ảnh minh họa. Không cần cập nhật thêm.</p>
+            </div>
+        }
+    </div>
+</div>
+

@@ -1,0 +1,419 @@
+@{
+    ViewData["Title"] = "Báo cáo doanh thu";
+    var startDate = ViewBag.StartDate as DateTime? ?? DateTime.Now.Date;
+    var endDate = ViewBag.EndDate as DateTime? ?? DateTime.Now.Date;
+    var period = ViewBag.Period as string ?? "month";
+    var totalRevenue = ViewBag.TotalRevenue as decimal? ?? 0;
+    var revenueByType = ViewBag.RevenueByType as dynamic;
+    var revenueByDate = ViewBag.RevenueByDate as dynamic;
+    var payments = ViewBag.Payments as List<baitaplon01.Models.Payment> ?? new List<baitaplon01.Models.Payment>();
+}
+
+<h2>💰 Báo cáo doanh thu</h2>
+<hr />
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Từ ngày</label>
+                <input type="date" name="startDate" class="form-control" value="@startDate.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Đến ngày</label>
+                <input type="date" name="endDate" class="form-control" value="@endDate.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Khoảng thời gian</label>
+                <select name="period" class="form-select">
+                    @if (period == "day")
+                    {
+                        <option value="day" selected>Hôm nay</option>
+                    }
+                    else
+                    {
+                        <option value="day">Hôm nay</option>
+                    }
+                    @if (period == "week")
+                    {
+                        <option value="week" selected>Tuần này</option>
+                    }
+                    else
+                    {
+                        <option value="week">Tuần này</option>
+                    }
+                    @if (period == "month")
+                    {
+                        <option value="month" selected>Tháng này</option>
+                    }
+                    else
+                    {
+                        <option value="month">Tháng này</option>
+                    }
+                    @if (period == "year")
+                    {
+                        <option value="year" selected>Năm nay</option>
+                    }
+                    else
+                    {
+                        <option value="year">Năm nay</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">Xem báo cáo</button>
+                <a href="@Url.Action("ExportRevenueToExcel", new { startDate, endDate })" class="btn btn-success">
+                    📊 Xuất Excel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h3 class="card-title">Tổng doanh thu</h3>
+                <h2 class="mb-0">@totalRevenue.ToString("N0") VNĐ</h2>
+                <small>Từ @startDate.ToString("dd/MM/yyyy") đến @endDate.ToString("dd/MM/yyyy")</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Doanh thu theo loại</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Loại</th>
+                            <th>Số lượng</th>
+                            <th>Tổng tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (revenueByType != null)
+                        {
+                            foreach (var item in revenueByType)
+                            {
+                                <tr>
+                                    <td>@(item.Type == "LoanFee" ? "Phí mượn" : "Tiền phạt")</td>
+                                    <td>@item.Count</td>
+                                    <td>@((decimal)item.Total).ToString("N0") VNĐ</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Doanh thu theo ngày</h5>
+            </div>
+            <div class="card-body">
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Số lượng</th>
+                                <th>Tổng tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (revenueByDate != null)
+                            {
+                                foreach (var item in revenueByDate)
+                                {
+                                    <tr>
+                                        <td>@((DateTime)item.Date).ToString("dd/MM/yyyy")</td>
+                                        <td>@item.Count</td>
+                                        <td>@((decimal)item.Total).ToString("N0") VNĐ</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Chi tiết giao dịch</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Ngày giờ</th>
+                                <th>Mã giao dịch</th>
+                                <th>Loại</th>
+                                <th>Thành viên</th>
+                                <th>Sách</th>
+                                <th>Số tiền</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var payment in payments)
+                            {
+                                <tr>
+                                    <td>@payment.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@(payment.ReferenceId ?? payment.PayOSCode ?? "N/A")</td>
+                                    <td>
+                                        @if (payment.PaymentType == "LoanFee")
+                                        {
+                                            <span class="badge bg-info">Phí mượn</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">Tiền phạt</span>
+                                        }
+                                    </td>
+                                    <td>@(payment.Loan?.Member?.FullName ?? "N/A")</td>
+                                    <td>@(payment.Loan?.Book?.Title ?? "N/A")</td>
+                                    <td class="fw-bold">@payment.Amount.ToString("N0") VNĐ</td>
+                                    <td>
+                                        @if (payment.Status == "Paid")
+                                        {
+                                            <span class="badge bg-success">Đã thanh toán</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@payment.Status</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (!payments.Any())
+                {
+                    <div class="alert alert-info">Không có giao dịch nào trong khoảng thời gian này.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Biểu đồ doanh thu *@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Biểu đồ doanh thu theo ngày</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Biểu đồ doanh thu theo loại</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueByTypeChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Thống kê tổng quan</h5>
+            </div>
+            <div class="card-body">
+                @{
+                    decimal loanFeeTotal = 0;
+                    decimal fineTotal = 0;
+                    int loanFeeCount = 0;
+                    int fineCount = 0;
+                    
+                    if (revenueByType != null)
+                    {
+                        foreach (var item in revenueByType)
+                        {
+                            if (item.Type == "LoanFee")
+                            {
+                                loanFeeTotal += (decimal)item.Total;
+                                loanFeeCount += (int)item.Count;
+                            }
+                            else if (item.Type == "Fine")
+                            {
+                                fineTotal += (decimal)item.Total;
+                                fineCount += (int)item.Count;
+                            }
+                        }
+                    }
+                }
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>📚 Phí mượn sách</span>
+                        <span class="badge bg-info rounded-pill">@loanFeeCount giao dịch</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Tổng phí mượn</span>
+                        <strong>@loanFeeTotal.ToString("N0") VNĐ</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>⚠️ Tiền phạt</span>
+                        <span class="badge bg-warning rounded-pill">@fineCount giao dịch</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Tổng tiền phạt</span>
+                        <strong>@fineTotal.ToString("N0") VNĐ</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center bg-primary text-white">
+                        <span><strong>TỔNG DOANH THU</strong></span>
+                        <strong>@totalRevenue.ToString("N0") VNĐ</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Biểu đồ doanh thu theo ngày
+        @if (revenueByDate != null && revenueByDate.Count > 0)
+        {
+            <text>
+            var revenueByDateData = {
+                labels: [
+                    @foreach (var item in revenueByDate)
+                    {
+                        @Html.Raw($"'{((DateTime)item.Date).ToString("dd/MM/yyyy")}',")
+                    }
+                ],
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: [
+                        @foreach (var item in revenueByDate)
+                        {
+                            @Html.Raw($"{(decimal)item.Total},")
+                        }
+                    ],
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 2,
+                    tension: 0.4
+                }]
+            };
+
+            var revenueChartCtx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(revenueChartCtx, {
+                type: 'line',
+                data: revenueByDateData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Doanh thu: ' + context.parsed.y.toLocaleString('vi-VN') + ' VNĐ';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('vi-VN') + ' VNĐ';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            </text>
+        }
+
+        // Biểu đồ doanh thu theo loại
+        @if (revenueByType != null && revenueByType.Count > 0)
+        {
+            <text>
+            var revenueByTypeData = {
+                labels: [
+                    @foreach (var item in revenueByType)
+                    {
+                        @Html.Raw($"'{(item.Type == "LoanFee" ? "Phí mượn" : "Tiền phạt")}',")
+                    }
+                ],
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: [
+                        @foreach (var item in revenueByType)
+                        {
+                            @Html.Raw($"{(decimal)item.Total},")
+                        }
+                    ],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.6)',
+                        'rgba(255, 206, 86, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            };
+
+            var revenueByTypeChartCtx = document.getElementById('revenueByTypeChart').getContext('2d');
+            new Chart(revenueByTypeChartCtx, {
+                type: 'doughnut',
+                data: revenueByTypeData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    var label = context.label || '';
+                                    var value = context.parsed || 0;
+                                    return label + ': ' + value.toLocaleString('vi-VN') + ' VNĐ';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            </text>
+        }
+    </script>
+}
+

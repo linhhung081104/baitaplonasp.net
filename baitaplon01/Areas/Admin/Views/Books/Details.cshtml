@@ -1,0 +1,82 @@
+@model baitaplon01.Models.Book
+@{
+    ViewData["Title"] = "Chi tiết sách";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📖 Chi tiết sách</h2>
+    <div>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Sửa</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Xóa</a>
+    </div>
+</div>
+
+<div class="row">
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Title" style="max-height: 400px; object-fit: cover;" onerror="this.src='/images/placeholder-book.jpg'; this.onerror=null;" />
+            </div>
+        </div>
+    }
+    <div class="@(string.IsNullOrEmpty(Model.ImageUrl) ? "col-md-8" : "col-md-8")">
+        <dl class="row">
+            <dt class="col-sm-3">Tiêu đề:</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+
+            <dt class="col-sm-3">ISBN:</dt>
+            <dd class="col-sm-9">@(Model.ISBN ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Tác giả:</dt>
+            <dd class="col-sm-9">@Model.Author?.Name</dd>
+
+            <dt class="col-sm-3">Thể loại:</dt>
+            <dd class="col-sm-9">@Model.Category?.Name</dd>
+
+            <dt class="col-sm-3">Năm xuất bản:</dt>
+            <dd class="col-sm-9">@(Model.PublicationYear?.ToString() ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Nhà xuất bản:</dt>
+            <dd class="col-sm-9">@(Model.Publisher ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Số trang:</dt>
+            <dd class="col-sm-9">@(Model.PageCount?.ToString() ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Giá:</dt>
+            <dd class="col-sm-9">@(Model.Price?.ToString("N0") ?? "N/A") VNĐ</dd>
+
+            <dt class="col-sm-3">Tổng số lượng:</dt>
+            <dd class="col-sm-9">@Model.TotalCopies</dd>
+
+            <dt class="col-sm-3">Có sẵn:</dt>
+            <dd class="col-sm-9">
+                @if (Model.AvailableCopies > 0)
+                {
+                    <span class="badge bg-success">@Model.AvailableCopies</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">0</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Vị trí:</dt>
+            <dd class="col-sm-9">@(Model.Location ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Mô tả:</dt>
+            <dd class="col-sm-9">@(Model.Description ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Ngày tạo:</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            @if (Model.UpdatedAt.HasValue)
+            {
+                <dt class="col-sm-3">Ngày cập nhật:</dt>
+                <dd class="col-sm-9">@Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+            }
+        </dl>
+    </div>
+</div>
+

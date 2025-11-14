@@ -1,0 +1,38 @@
+@model baitaplon01.Models.Book
+@{
+    ViewData["Title"] = "Xóa sách";
+}
+
+<h2>🗑️ Xóa sách</h2>
+<h3 class="text-danger">Bạn có chắc chắn muốn xóa sách này?</h3>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Tiêu đề:</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+
+            <dt class="col-sm-3">Tác giả:</dt>
+            <dd class="col-sm-9">@Model.Author?.Name</dd>
+
+            <dt class="col-sm-3">Thể loại:</dt>
+            <dd class="col-sm-9">@Model.Category?.Name</dd>
+
+            <dt class="col-sm-3">Tổng số lượng:</dt>
+            <dd class="col-sm-9">@Model.TotalCopies</dd>
+
+            <dt class="col-sm-3">Có sẵn:</dt>
+            <dd class="col-sm-9">@Model.AvailableCopies</dd>
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <button type="submit" class="btn btn-danger">Xóa</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+

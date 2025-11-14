@@ -1,0 +1,48 @@
+@model baitaplon01.Models.Loan
+@{
+    ViewData["Title"] = "Gia hạn phiếu mượn";
+    var renewalDays = 14; // Có thể lấy từ config
+    var newDueDate = Model.DueDate.AddDays(renewalDays);
+}
+
+<h2>⏰ Gia hạn phiếu mượn</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-4">Thành viên:</dt>
+            <dd class="col-sm-8">@Model.Member.FullName (@Model.Member.MemberCode)</dd>
+
+            <dt class="col-sm-4">Sách:</dt>
+            <dd class="col-sm-8">@Model.Book.Title</dd>
+
+            <dt class="col-sm-4">Ngày mượn:</dt>
+            <dd class="col-sm-8">@Model.LoanDate.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">Hạn trả hiện tại:</dt>
+            <dd class="col-sm-8">@Model.DueDate.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">Hạn trả mới:</dt>
+            <dd class="col-sm-8">
+                <span class="badge bg-success">@newDueDate.ToString("dd/MM/yyyy")</span>
+            </dd>
+
+            <dt class="col-sm-4">Số lần gia hạn:</dt>
+            <dd class="col-sm-8">@Model.RenewalCount / 3</dd>
+        </dl>
+
+        <div class="alert alert-info">
+            <strong>ℹ️ Thông tin:</strong> Gia hạn thêm @renewalDays ngày. Số lần gia hạn tối đa là 3 lần.
+        </div>
+
+        <form asp-action="Renew" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Xác nhận gia hạn</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+

@@ -1,0 +1,124 @@
+@{
+    ViewData["Title"] = "Thanh toán thành công";
+    var payment = ViewBag.Payment as baitaplon01.Models.Payment;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white text-center">
+                    <h4 class="mb-0">✅ Thanh toán thành công!</h4>
+                </div>
+                <div class="card-body text-center">
+                    @if (payment != null)
+                    {
+                        <div class="mb-4">
+                            <i class="fas fa-check-circle" style="font-size: 64px; color: #28a745;"></i>
+                        </div>
+
+                        <h5 class="mb-3">Cảm ơn bạn đã thanh toán!</h5>
+
+                        <div class="alert alert-info text-start">
+                            <h6 class="alert-heading">Thông tin thanh toán:</h6>
+                            <hr>
+                            <dl class="row mb-0">
+                                <dt class="col-sm-5">Mã tham chiếu:</dt>
+                                <dd class="col-sm-7"><strong>@payment.ReferenceId</strong></dd>
+
+                                <dt class="col-sm-5">Loại thanh toán:</dt>
+                                <dd class="col-sm-7">
+                                    @if (payment.PaymentType == "LoanFee")
+                                    {
+                                        <span class="badge bg-primary">Phí mượn sách</span>
+                                    }
+                                    else if (payment.PaymentType == "Fine")
+                                    {
+                                        <span class="badge bg-danger">Tiền phạt</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-5">Số tiền:</dt>
+                                <dd class="col-sm-7"><strong class="text-success">@payment.Amount.ToString("N0") VNĐ</strong></dd>
+
+                                <dt class="col-sm-5">Trạng thái:</dt>
+                                <dd class="col-sm-7">
+                                    @if (payment.Status == "Paid")
+                                    {
+                                        <span class="badge bg-success">Đã thanh toán</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">Đang xử lý</span>
+                                    }
+                                </dd>
+
+                                @if (payment.Loan != null)
+                                {
+                                    <dt class="col-sm-5">Sách:</dt>
+                                    <dd class="col-sm-7">@payment.Loan.Book.Title</dd>
+                                }
+                            </dl>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <small>
+                                <strong>Lưu ý:</strong> Nếu trạng thái hiển thị "Đang xử lý", vui lòng đợi vài phút để hệ thống cập nhật. 
+                                Thanh toán sẽ được xác nhận tự động qua webhook từ PayOS.
+                            </small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            @if (payment.LoanId.HasValue)
+                            {
+                                @if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+                                {
+                                    <a asp-area="Admin" asp-controller="Loans" asp-action="Details" asp-route-id="@payment.LoanId.Value" class="btn btn-primary">
+                                        Xem chi tiết phiếu mượn
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="MemberLoans" asp-action="Details" asp-route-id="@payment.LoanId.Value" class="btn btn-primary">
+                                        Xem chi tiết phiếu mượn
+                                    </a>
+                                }
+                            }
+                            @if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+                            {
+                                <a asp-area="Admin" asp-controller="Loans" asp-action="Index" class="btn btn-secondary">
+                                    Quay lại danh sách
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="MemberLoans" asp-action="MyLoans" class="btn btn-secondary">
+                                    Quay lại danh sách
+                                </a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            Không tìm thấy thông tin thanh toán.
+                        </div>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Librarian"))
+                        {
+                            <a asp-area="Admin" asp-controller="Loans" asp-action="Index" class="btn btn-secondary">
+                                Quay lại danh sách
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="MemberLoans" asp-action="MyLoans" class="btn btn-secondary">
+                                Quay lại danh sách
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
